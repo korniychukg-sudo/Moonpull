@@ -69,7 +69,7 @@ struct QuizView: View {
     private var quizCard: some View {
         let q = questions[index]
         return VStack(spacing: 14) {
-            // progress
+
             HStack(spacing: 6) {
                 ForEach(0..<questions.count, id: \.self) { i in
                     Capsule().fill(i <= index ? Tide.teal : Tide.line)
@@ -167,8 +167,6 @@ struct QuizView: View {
             .padding(.vertical, 6)
         }
     }
-
-    // MARK: logic
 
     private func begin() {
         questions = QuizBank.dailySet(count: 10)

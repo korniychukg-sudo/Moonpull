@@ -7,10 +7,10 @@ struct TideLogEntry: Codable, Identifiable {
     var id: String = UUID().uuidString
     var coastID: String
     var date: Date
-    var stateWord: String     // e.g. "Rising", "High tide"
-    var heightNote: String    // e.g. "+1.4 m"
+    var stateWord: String
+    var heightNote: String
     var note: String
-    var mood: String          // one of a small set of chips
+    var mood: String
 }
 
 final class TideStore: ObservableObject {
@@ -25,32 +25,26 @@ final class TideStore: ObservableObject {
     @Published var bestQuizScore: Int
 
     @Published var streakCount: Int
-    @Published var lastOpenDay: Int   // ordinal day
+    @Published var lastOpenDay: Int
 
-    // settings
     @Published var units: Units
     @Published var hapticsOn: Bool
 
-    // personal profile
-    @Published var birthYear: Int      // 0 = unset
-    @Published var bodyWeightKg: Int   // 0 = unset
+    @Published var birthYear: Int
+    @Published var bodyWeightKg: Int
 
-    // model interaction achievements
     @Published var moonCircled: Bool
     @Published var springSet: Bool
     @Published var neapSet: Bool
 
-    // tide log + scene achievements
     @Published var logs: [TideLogEntry]
     @Published var seenDayScene: Bool
     @Published var seenNightScene: Bool
 
-    // shore life + guides
     @Published var spottedSpecies: Set<String>
     @Published var readGuides: Set<String>
     @Published var checkedItems: Set<String>
 
-    // transient: latest badge to celebrate
     @Published var freshBadge: Badge? = nil
 
     private let d = UserDefaults.standard
@@ -82,7 +76,6 @@ final class TideStore: ObservableObject {
         static let seeded = "it_seeded"
     }
 
-    // One-shot XP grants for toggleable actions — re-toggling never re-earns.
     private var xpTokens: Set<String> = []
     private func grantXPOnce(_ token: String, _ xp: Int) {
         guard !xpTokens.contains(token) else { return }
@@ -132,14 +125,12 @@ final class TideStore: ObservableObject {
         registerOpenStreak()
     }
 
-    // MARK: streak
-
     private func registerOpenStreak() {
         let today = Calendar.current.ordinality(of: .day, in: .era, for: Date()) ?? 0
         if lastOpenDay == 0 {
             streakCount = 1
         } else if today == lastOpenDay {
-            // same day, no change
+
         } else if today == lastOpenDay + 1 {
             streakCount += 1
         } else {
@@ -152,14 +143,10 @@ final class TideStore: ObservableObject {
         if streakCount >= 7 { award("streak7") }
     }
 
-    // MARK: onboarding
-
     func markOnboardingSeen() {
         onboardingSeen = true
         d.set(true, forKey: K.onboard)
     }
-
-    // MARK: XP & badges
 
     func addXP(_ n: Int) {
         let before = Ranks.rank(for: xp).name
@@ -179,8 +166,6 @@ final class TideStore: ObservableObject {
     }
 
     func clearFreshBadge() { freshBadge = nil }
-
-    // MARK: coasts
 
     func visit(_ coast: Coast) {
         let isNew = !visitedCoasts.contains(coast.id)
@@ -211,8 +196,6 @@ final class TideStore: ObservableObject {
         else { d.removeObject(forKey: K.home) }
     }
 
-    // MARK: learn
-
     func markRead(_ id: String) {
         let isNew = !readCards.contains(id)
         if isNew {
@@ -225,8 +208,6 @@ final class TideStore: ObservableObject {
     }
     func isRead(_ id: String) -> Bool { readCards.contains(id) }
 
-    // MARK: quiz
-
     func recordQuiz(score: Int, total: Int) {
         if score > bestQuizScore {
             bestQuizScore = score
@@ -236,8 +217,6 @@ final class TideStore: ObservableObject {
         if score >= 7 { award("quiz_pass") }
         if score == total { award("quiz_perfect") }
     }
-
-    // MARK: model achievements
 
     func noteMoonCircled() {
         guard !moonCircled else { return }
@@ -254,16 +233,12 @@ final class TideStore: ObservableObject {
     }
     func noteModelOpened() { award("first_wave") }
 
-    // MARK: personal
-
     func setPersonal(birthYear by: Int, weightKg w: Int) {
         birthYear = by; bodyWeightKg = w
         d.set(by, forKey: K.birth); d.set(w, forKey: K.weight)
         if by > 0 || w > 0 { award("personal") }
     }
     var hasPersonal: Bool { birthYear > 0 || bodyWeightKg > 0 }
-
-    // MARK: tide log
 
     func addLog(_ entry: TideLogEntry) {
         logs.insert(entry, at: 0)
@@ -281,8 +256,6 @@ final class TideStore: ObservableObject {
     }
     func logCount(for coastID: String) -> Int { logs.filter { $0.coastID == coastID }.count }
 
-    // MARK: scene + window achievements
-
     func noteSceneSeen(isNight: Bool) {
         if isNight && !seenNightScene { seenNightScene = true; d.set(true, forKey: K.seenNight); award("night_owl") }
         if !isNight && !seenDayScene { seenDayScene = true; d.set(true, forKey: K.seenDay) }
@@ -290,8 +263,6 @@ final class TideStore: ObservableObject {
     }
     func noteWindowOpened() { award("window_used") }
     func notePlannerExplored() { award("planner") }
-
-    // MARK: shore life
 
     func toggleSpotted(_ id: String) {
         if spottedSpecies.contains(id) {
@@ -308,8 +279,6 @@ final class TideStore: ObservableObject {
 
     func noteZoneMastered() { award("zone_master") }
 
-    // MARK: guides
-
     func markGuideRead(_ id: String) {
         guard !readGuides.contains(id) else { return }
         readGuides.insert(id)
@@ -325,12 +294,8 @@ final class TideStore: ObservableObject {
         d.set(Array(checkedItems), forKey: K.checked)
     }
 
-    // MARK: settings
-
     func setUnits(_ u: Units) { units = u; d.set(u.rawValue, forKey: K.units) }
     func setHaptics(_ v: Bool) { hapticsOn = v; d.set(v, forKey: K.haptics) }
-
-    // MARK: derived
 
     var rank: Rank { Ranks.rank(for: xp) }
     var nextRank: Rank? { Ranks.next(after: xp) }
@@ -340,7 +305,6 @@ final class TideStore: ObservableObject {
         return Double(xp - r.minXP) / Double(n.minXP - r.minXP)
     }
 
-    // metres -> display string in chosen units
     func lengthString(_ metres: Double, decimals: Int = 1) -> String {
         switch units {
         case .meters: return String(format: "%.\(decimals)f m", metres)

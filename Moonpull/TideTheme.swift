@@ -1,26 +1,24 @@
 import SwiftUI
 
-// Moonpull — a deep, moonlit ocean palette. All custom colors so the app
-// looks identical regardless of the device's light/dark setting.
 enum Tide {
-    static let night      = Color(hex: 0x0A1E30)   // deep sea night
+    static let night      = Color(hex: 0x0A1E30)
     static let nightDeep  = Color(hex: 0x061321)
     static let sea        = Color(hex: 0x123A54)
     static let seaLight   = Color(hex: 0x1C5B7C)
     static let card       = Color(hex: 0x102A3F)
     static let cardSoft   = Color(hex: 0x16344B)
-    static let foam       = Color(hex: 0xEAF4F8)   // near-white text
+    static let foam       = Color(hex: 0xEAF4F8)
     static let text       = Color(hex: 0xEAF4F8)
     static let textSoft   = Color(hex: 0x9DB8CA)
     static let textFaint  = Color(hex: 0x6E8C9F)
-    static let moon       = Color(hex: 0xF3ECD6)   // pale moonlight
-    static let sun        = Color(hex: 0xF4B24A)   // warm sun
-    static let teal       = Color(hex: 0x36B7AE)   // living teal accent
+    static let moon       = Color(hex: 0xF3ECD6)
+    static let sun        = Color(hex: 0xF4B24A)
+    static let teal       = Color(hex: 0x36B7AE)
     static let tealDeep   = Color(hex: 0x268A83)
-    static let primary    = Color(hex: 0x2E93B8)   // action blue
+    static let primary    = Color(hex: 0x2E93B8)
     static let primaryDeep = Color(hex: 0x1F6F8E)
     static let gold       = Color(hex: 0xE0A94E)
-    static let coral      = Color(hex: 0xE06B5A)   // low-tide / warning
+    static let coral      = Color(hex: 0xE06B5A)
     static let line       = Color(hex: 0x244B63)
     static let shadow     = Color.black.opacity(0.35)
 
@@ -40,7 +38,6 @@ extension Color {
     }
 }
 
-// The app's standard background wash — a soft vertical deep-sea gradient.
 struct TideBackground: View {
     var body: some View {
         LinearGradient(colors: [Tide.night, Tide.nightDeep],
@@ -49,7 +46,6 @@ struct TideBackground: View {
     }
 }
 
-// A soft rounded card container reused across the app.
 struct TideCard<Content: View>: View {
     var padding: CGFloat = 16
     var fill: Color = Tide.card
@@ -69,7 +65,6 @@ struct TideCard<Content: View>: View {
     }
 }
 
-// Primary pill button.
 struct TideButtonStyle: ButtonStyle {
     var fill: Color = Tide.primary
     var textColor: Color = .white
@@ -89,7 +84,6 @@ struct TideButtonStyle: ButtonStyle {
     }
 }
 
-// Themed toggle (no dependence on system tint).
 struct TideToggle: View {
     @Binding var isOn: Bool
     var body: some View {
@@ -107,8 +101,6 @@ struct TideToggle: View {
     }
 }
 
-// Centers scroll content at a readable width on wide (iPad) layouts.
-// On iPhone the frame cap is never reached, so behavior is unchanged.
 struct ContentColumn<Content: View>: View {
     @ViewBuilder var content: () -> Content
     var body: some View {
@@ -120,7 +112,6 @@ struct ContentColumn<Content: View>: View {
     }
 }
 
-// Small helper — a soft section header used across tabs.
 struct SectionLabel: View {
     let text: String
     var body: some View {
@@ -131,7 +122,6 @@ struct SectionLabel: View {
     }
 }
 
-// Haptics helper, gated by the store's setting.
 enum Haptics {
     static func tap(_ on: Bool, style: UIImpactFeedbackGenerator.FeedbackStyle = .light) {
         guard on else { return }

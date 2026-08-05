@@ -250,8 +250,6 @@ private struct MoonpullOnlineView: View {
     }
 }
 
-// MARK: - Segmented picker (custom)
-
 struct SegPicker: View {
     let options: [String]
     let selected: Int
@@ -275,8 +273,6 @@ struct SegPicker: View {
         .background(RoundedRectangle(cornerRadius: 13).fill(Tide.cardSoft))
     }
 }
-
-// MARK: - Badges sheet
 
 struct BadgesSheet: View {
     @EnvironmentObject var store: TideStore
@@ -322,8 +318,6 @@ struct BadgesSheet: View {
         }
     }
 }
-
-// MARK: - Personal sheet
 
 struct PersonalSheet: View {
     @EnvironmentObject var store: TideStore
@@ -409,14 +403,13 @@ struct PersonalSheet: View {
     }
 }
 
-// Computes the personal, Orrery-style tide facts.
 enum PersonalStats {
     static func lines(_ store: TideStore) -> [(String, String)] {
         var out: [(String, String)] = []
         let year = Calendar.current.component(.year, from: Date())
         if store.birthYear > 0 {
             let age = max(0, year - store.birthYear)
-            let tides = Double(age) * 705.0   // ~705 high tides per year
+            let tides = Double(age) * 705.0
             out.append(("high tides have risen and fallen since you were born",
                         formatBig(tides)))
             let daysAlive = age * 365
@@ -425,8 +418,8 @@ enum PersonalStats {
         if store.bodyWeightKg > 0 {
             let m = Double(store.bodyWeightKg)
             let G = 6.674e-11, Mmoon = 7.342e22, d = 3.844e8
-            let force = G * Mmoon * m / (d*d)      // newtons
-            let grams = force / 9.81 * 1000.0      // grams-force
+            let force = G * Mmoon * m / (d*d)
+            let grams = force / 9.81 * 1000.0
             out.append(("the weight the Moon tugs on you with right now — like a few grains of rice",
                         String(format: "%.2f g", grams)))
             let Msun = 1.989e30, ds = 1.496e11

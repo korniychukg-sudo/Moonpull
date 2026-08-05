@@ -15,7 +15,6 @@ struct CoastDetailView: View {
             VStack(alignment: .leading, spacing: 16) {
                 hero
 
-                // live tide clock
                 TideCard {
                     VStack(spacing: 14) {
                         HStack(alignment: .center, spacing: 16) {
@@ -35,7 +34,6 @@ struct CoastDetailView: View {
                     }
                 }
 
-                // 24h curve
                 TideCard {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Modelled tide — next 24 hours")
@@ -52,7 +50,6 @@ struct CoastDetailView: View {
                     }
                 }
 
-                // stats row
                 HStack(spacing: 10) {
                     statTile("Mean range", store.lengthString(coast.meanRange, decimals: 1))
                     statTile("Pattern", coast.type.label)
@@ -66,7 +63,6 @@ struct CoastDetailView: View {
                     }
                 }
 
-                // best activity + windows link
                 NavigationLink(destination: CoastWindowsView(coast: coast)) {
                     TideCard {
                         HStack(spacing: 12) {
@@ -114,7 +110,6 @@ struct CoastDetailView: View {
                     .overlay(RoundedRectangle(cornerRadius: 16).stroke(Tide.teal.opacity(0.4), lineWidth: 1))
                 }.buttonStyle(PlainButtonStyle())
 
-                // about + facts
                 TideCard {
                     VStack(alignment: .leading, spacing: 10) {
                         Text("About this coast").font(Tide.rounded(15, .bold)).foregroundColor(Tide.foam)
@@ -232,28 +227,22 @@ struct CoastDetailView: View {
     }
 }
 
-// MARK: - Tide clock dial
-
 struct TideClockDial: View {
     let state: TideMath.TideState
     var body: some View {
         Canvas { ctx, size in
             let c = CGPoint(x: size.width/2, y: size.height/2)
             let r = size.width*0.44
-            // outer ring
+
             ctx.stroke(Path(ellipseIn: CGRect(x: c.x-r, y: c.y-r, width: r*2, height: r*2)),
                        with: .color(Tide.line), lineWidth: 3)
-            // A tide clock: HIGH at the top marker, LOW at the bottom marker. The
-            // hand sweeps down the right side as the tide falls and back up the
-            // left side as it rises, so it always points at the real water level.
-            // a = angle from top (clockwise +). fraction 1 (high) -> 0 (top);
-            // fraction 0 (low) -> ±pi (bottom).
+
             let a: Double = state.rising ? -(1 - state.fraction) * .pi
                                          :  (1 - state.fraction) * .pi
-            // markers
-            ctx.fill(Path(ellipseIn: CGRect(x: c.x-4, y: c.y-r-4, width: 8, height: 8)), with: .color(Tide.teal)) // high top
-            ctx.fill(Path(ellipseIn: CGRect(x: c.x-4, y: c.y+r-4, width: 8, height: 8)), with: .color(Tide.gold)) // low bottom
-            // hand
+
+            ctx.fill(Path(ellipseIn: CGRect(x: c.x-4, y: c.y-r-4, width: 8, height: 8)), with: .color(Tide.teal))
+            ctx.fill(Path(ellipseIn: CGRect(x: c.x-4, y: c.y+r-4, width: 8, height: 8)), with: .color(Tide.gold))
+
             let hx = c.x + CGFloat(sin(a)) * r * 0.8
             let hy = c.y - CGFloat(cos(a)) * r * 0.8
             var hand = Path(); hand.move(to: c); hand.addLine(to: CGPoint(x: hx, y: hy))
@@ -264,8 +253,6 @@ struct TideClockDial: View {
         }
     }
 }
-
-// MARK: - 24h curve chart
 
 struct TideCurveChart: View {
     let coast: Coast
@@ -284,7 +271,7 @@ struct TideCurveChart: View {
                 let y = h * (1 - CGFloat(norm)) * 0.86 + h*0.07
                 return CGPoint(x: x, y: y)
             }
-            // filled area
+
             var area = Path()
             area.move(to: CGPoint(x: 0, y: h))
             for i in 0...samples { area.addLine(to: pt(i)) }
@@ -292,13 +279,13 @@ struct TideCurveChart: View {
             ctx.fill(area, with: .linearGradient(
                 Gradient(colors: [Tide.teal.opacity(0.35), Tide.teal.opacity(0.02)]),
                 startPoint: CGPoint(x: 0, y: 0), endPoint: CGPoint(x: 0, y: h)))
-            // line
+
             var line = Path()
             for i in 0...samples { if i == 0 { line.move(to: pt(i)) } else { line.addLine(to: pt(i)) } }
             ctx.stroke(line, with: .color(Tide.teal), style: StrokeStyle(lineWidth: 2.5, lineJoin: .round))
-            // now marker at x=0
+
             ctx.fill(Path(ellipseIn: CGRect(x: pt(0).x-4, y: pt(0).y-4, width: 8, height: 8)), with: .color(Tide.gold))
-            // gridlines at 6/12/18h
+
             for f in [0.25, 0.5, 0.75] {
                 var g = Path(); g.move(to: CGPoint(x: w*CGFloat(f), y: 0)); g.addLine(to: CGPoint(x: w*CGFloat(f), y: h))
                 ctx.stroke(g, with: .color(Tide.line.opacity(0.5)), lineWidth: 1)
@@ -306,8 +293,6 @@ struct TideCurveChart: View {
         }
     }
 }
-
-// MARK: - a small back chip for hero headers
 
 struct BackChip: View {
     @Environment(\.presentationMode) var presentation

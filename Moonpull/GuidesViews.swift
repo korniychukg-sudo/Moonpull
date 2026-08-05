@@ -1,7 +1,5 @@
 import SwiftUI
 
-// MARK: - Guides list
-
 struct GuidesView: View {
     @EnvironmentObject var store: TideStore
 
@@ -61,8 +59,6 @@ struct GuideCard: View {
         .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Tide.line, lineWidth: 1))
     }
 }
-
-// MARK: - Guide detail
 
 struct GuideDetailView: View {
     @EnvironmentObject var store: TideStore
@@ -136,8 +132,6 @@ struct GuideDetailView: View {
         .navigationBarHidden(true)
     }
 
-    // MARK: checklist
-
     private var checklistCard: some View {
         TideCard {
             VStack(alignment: .leading, spacing: 12) {
@@ -176,8 +170,6 @@ struct GuideDetailView: View {
     private var checkedCount: Int {
         guide.checklist.filter { store.checkedItems.contains(guide.id + "|" + $0) }.count
     }
-
-    // MARK: finish
 
     private var finished: Bool { store.readGuides.contains(guide.id) }
 

@@ -18,13 +18,12 @@ struct TideWindow: Identifiable {
     let kind: WindowKind
     let start: Date
     let end: Date
-    let good: Bool           // good vs fair
+    let good: Bool
     let why: String
 }
 
 enum TideWindows {
 
-    // All of a coast's activity windows for the local day containing `date`.
     static func forDay(_ coast: Coast, date: Date = Date()) -> [TideWindow] {
         let cal = Calendar.current
         let dayStart = cal.startOfDay(for: date)
@@ -34,7 +33,6 @@ enum TideWindows {
         let (highs, lows, midsUp, midsDown) = extrema(coast, from: dayStart, to: dayEnd)
         var out: [TideWindow] = []
 
-        // Tidepooling & low-tide walk — around each low, in daylight
         for l in lows {
             let day = isDay(l, sun)
             let tpStart = clamp(l.addingTimeInterval(-90*60), dayStart, dayEnd)
@@ -50,7 +48,6 @@ enum TideWindows {
             }
         }
 
-        // Golden hour — sunrise & sunset ±40 min, annotate tide state
         if let sr = sun.sunrise {
             out.append(golden(coast, at: sr, dayStart, dayEnd, "Sunrise light over the water."))
         }
@@ -58,7 +55,6 @@ enum TideWindows {
             out.append(golden(coast, at: ss, dayStart, dayEnd, "Sunset light over the water."))
         }
 
-        // Surf & paddle — mid-tide, in daylight (moving water, mid depth)
         for m in (midsUp + midsDown) {
             guard isDay(m, sun) else { continue }
             let s = clamp(m.addingTimeInterval(-60*60), dayStart, dayEnd)
@@ -67,7 +63,6 @@ enum TideWindows {
                                   why: "Mid-tide — the water is moving and at a workable depth."))
         }
 
-        // Fishing bite — around each tide turn (folk heuristic)
         for turn in (highs + lows) {
             let s = clamp(turn.addingTimeInterval(-50*60), dayStart, dayEnd)
             let e = clamp(turn.addingTimeInterval(50*60), dayStart, dayEnd)
@@ -78,7 +73,6 @@ enum TideWindows {
         return out.sorted { $0.start < $1.start }
     }
 
-    // The next few upcoming windows from `now` (for the Today tab).
     static func upcoming(_ coast: Coast, from now: Date, limit: Int) -> [TideWindow] {
         var pool = forDay(coast, date: now).filter { $0.end > now }
         if pool.count < limit {
@@ -87,8 +81,6 @@ enum TideWindows {
         }
         return Array(pool.prefix(limit))
     }
-
-    // MARK: helpers
 
     private static func golden(_ coast: Coast, at t: Date, _ dayStart: Date, _ dayEnd: Date, _ base: String) -> TideWindow {
         let s = clamp(t.addingTimeInterval(-40*60), dayStart, dayEnd)
@@ -109,7 +101,6 @@ enum TideWindows {
         min(max(t, lo), hi)
     }
 
-    // Scan the day for tide highs, lows, and mid-tide crossings (rising/falling).
     private static func extrema(_ coast: Coast, from a: Date, to b: Date)
         -> (highs: [Date], lows: [Date], midsUp: [Date], midsDown: [Date]) {
         var highs: [Date] = [], lows: [Date] = [], midsUp: [Date] = [], midsDown: [Date] = []
@@ -119,7 +110,7 @@ enum TideWindows {
         var prev = TideMath.height(coast, hours: t0)
         var prevSlope = TideMath.height(coast, hours: t0 + 0.01) - prev
         var t = t0 + step
-        // approximate mean for mid crossings
+
         let mean = 0.0
         var prevAbove = prev > mean
         while t <= t1 {

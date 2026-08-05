@@ -86,11 +86,11 @@ struct OnboardingView: View {
         GeometryReader { geo in
             let s = min(geo.size.width, geo.size.height)
             ZStack {
-                // earth with tidal bulge + moon, a static mini preview of the model
+
                 Canvas { ctx, size in
                     let c = CGPoint(x: size.width/2, y: size.height/2)
                     let r = s * 0.20
-                    // ocean bulge ellipse toward moon (upper-right)
+
                     let ang = -0.6
                     ctx.drawLayer { layer in
                         layer.translateBy(x: c.x, y: c.y)
@@ -99,13 +99,13 @@ struct OnboardingView: View {
                         let ellipse = Path(ellipseIn: CGRect(x: -er, y: -eh, width: er*2, height: eh*2))
                         layer.fill(ellipse, with: .color(Tide.seaLight.opacity(0.55)))
                     }
-                    // earth
+
                     let globe = Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: r*2, height: r*2))
                     ctx.fill(globe, with: .radialGradient(
                         Gradient(colors: [Tide.sea, Tide.night]),
                         center: CGPoint(x: c.x - r*0.3, y: c.y - r*0.3), startRadius: 2, endRadius: r*1.6))
                     ctx.stroke(globe, with: .color(Tide.teal.opacity(0.5)), lineWidth: 1.5)
-                    // moon
+
                     let mp = CGPoint(x: c.x + CGFloat(cos(ang))*r*2.6, y: c.y + CGFloat(sin(ang))*r*2.6)
                     let mr = s*0.06
                     ctx.fill(Path(ellipseIn: CGRect(x: mp.x-mr, y: mp.y-mr, width: mr*2, height: mr*2)),

@@ -1,10 +1,6 @@
 import SwiftUI
 
-// All custom Shape-based icons — no SF Symbols, no emoji anywhere in the UI.
-
-// MARK: Tab icons
-
-struct ModelIcon: View {   // Earth with a moon orbiting — the tide machine
+struct ModelIcon: View {
     var size: CGFloat; var color: Color
     var body: some View {
         Canvas { ctx, s in
@@ -12,12 +8,12 @@ struct ModelIcon: View {   // Earth with a moon orbiting — the tide machine
             let r = s.width * 0.30
             var globe = Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: r*2, height: r*2))
             ctx.stroke(globe, with: .color(color), lineWidth: s.width*0.075)
-            // stretched ocean bulge hint
+
             let er = r * 1.18
             let eh = r * 0.82
             globe = Path(ellipseIn: CGRect(x: c.x - er, y: c.y - eh, width: er*2, height: eh*2))
             ctx.stroke(globe, with: .color(color.opacity(0.55)), lineWidth: s.width*0.045)
-            // orbiting moon
+
             let m = CGPoint(x: c.x + r*1.55, y: c.y - r*0.55)
             let mr = s.width*0.10
             ctx.fill(Path(ellipseIn: CGRect(x: m.x-mr, y: m.y-mr, width: mr*2, height: mr*2)), with: .color(color))
@@ -26,7 +22,7 @@ struct ModelIcon: View {   // Earth with a moon orbiting — the tide machine
     }
 }
 
-struct WavesIcon: View {   // coasts / tide clock
+struct WavesIcon: View {
     var size: CGFloat; var color: Color
     var body: some View {
         Canvas { ctx, s in
@@ -48,7 +44,7 @@ struct WavesIcon: View {   // coasts / tide clock
     }
 }
 
-struct BookIcon: View {   // learn
+struct BookIcon: View {
     var size: CGFloat; var color: Color
     var body: some View {
         Canvas { ctx, s in
@@ -74,7 +70,7 @@ struct BookIcon: View {   // learn
     }
 }
 
-struct QuizIcon: View {   // quiz — a spark/star question
+struct QuizIcon: View {
     var size: CGFloat; var color: Color
     var body: some View {
         Canvas { ctx, s in
@@ -82,7 +78,7 @@ struct QuizIcon: View {   // quiz — a spark/star question
             let r = s.width*0.26
             let ring = Path(ellipseIn: CGRect(x: c.x-r, y: c.y-r, width: r*2, height: r*2))
             ctx.stroke(ring, with: .color(color), lineWidth: s.width*0.07)
-            // question mark stroke
+
             var q = Path()
             q.move(to: CGPoint(x: c.x - r*0.42, y: c.y - r*0.28))
             q.addQuadCurve(to: CGPoint(x: c.x + r*0.35, y: c.y - r*0.30),
@@ -110,8 +106,6 @@ struct MoreDotsIcon: View {
         .frame(width: size, height: size)
     }
 }
-
-// MARK: Small glyphs
 
 struct MoonGlyph: View {
     var size: CGFloat; var color: Color = Tide.moon
@@ -212,7 +206,7 @@ struct InfoGlyph: View {
     }
 }
 
-struct ChevronGlyph: View {   // points right by default
+struct ChevronGlyph: View {
     var size: CGFloat; var color: Color
     var body: some View {
         Canvas { ctx, s in
@@ -226,7 +220,7 @@ struct ChevronGlyph: View {   // points right by default
     }
 }
 
-struct ArrowGlyph: View {   // up by default; rotate for down
+struct ArrowGlyph: View {
     var size: CGFloat; var color: Color
     var body: some View {
         Canvas { ctx, s in
@@ -242,7 +236,7 @@ struct ArrowGlyph: View {   // up by default; rotate for down
     }
 }
 
-struct FlameGlyph: View {   // streak
+struct FlameGlyph: View {
     var size: CGFloat; var color: Color
     var body: some View {
         Canvas { ctx, s in
@@ -316,7 +310,6 @@ struct CrossGlyph: View {
     }
 }
 
-// Activity icon dispatched by window kind.
 struct ActivityIcon: View {
     var kind: WindowKind; var size: CGFloat; var color: Color
     var body: some View {
@@ -334,7 +327,7 @@ struct PoolGlyph: View {
     var size: CGFloat; var color: Color
     var body: some View {
         Canvas { ctx, s in
-            // a little rock arch with a pool below
+
             var arc = Path()
             arc.addArc(center: CGPoint(x: s.width*0.5, y: s.height*0.62), radius: s.width*0.26,
                        startAngle: .degrees(180), endAngle: .degrees(360), clockwise: false)
@@ -362,7 +355,7 @@ struct WalkGlyph: View {
     }
 }
 
-struct GoldenGlyph: View {   // sun over horizon
+struct GoldenGlyph: View {
     var size: CGFloat; var color: Color
     var body: some View {
         Canvas { ctx, s in
@@ -381,7 +374,7 @@ struct GoldenGlyph: View {   // sun over horizon
     }
 }
 
-struct BoardGlyph: View {   // surfboard
+struct BoardGlyph: View {
     var size: CGFloat; var color: Color
     var body: some View {
         Canvas { ctx, s in
@@ -417,7 +410,7 @@ struct FishGlyph: View {
     }
 }
 
-struct JournalIcon: View {   // pencil over a page
+struct JournalIcon: View {
     var size: CGFloat; var color: Color
     var body: some View {
         Canvas { ctx, s in
@@ -428,7 +421,7 @@ struct JournalIcon: View {   // pencil over a page
                 var line = Path(); line.move(to: CGPoint(x: s.width*0.32, y: y)); line.addLine(to: CGPoint(x: s.width*0.54, y: y))
                 ctx.stroke(line, with: .color(color.opacity(0.7)), lineWidth: s.width*0.035)
             }
-            // pencil
+
             ctx.drawLayer { l in
                 l.translateBy(x: s.width*0.66, y: s.height*0.6); l.rotate(by: .degrees(45))
                 l.fill(Path(CGRect(x: -s.width*0.03, y: -s.height*0.22, width: s.width*0.06, height: s.height*0.4)), with: .color(color))
@@ -439,7 +432,7 @@ struct JournalIcon: View {   // pencil over a page
     }
 }
 
-struct HomeWaveIcon: View {   // Today tab — a sun/moon over waves
+struct HomeWaveIcon: View {
     var size: CGFloat; var color: Color
     var body: some View {
         Canvas { ctx, s in
@@ -459,7 +452,6 @@ struct HomeWaveIcon: View {   // Today tab — a sun/moon over waves
     }
 }
 
-// Zone Explorer — stacked shore bands with a waterline.
 struct ZoneBandsGlyph: View {
     var size: CGFloat; var color: Color
     var body: some View {
@@ -485,16 +477,15 @@ struct ZoneBandsGlyph: View {
     }
 }
 
-// Shore Life — a small crab silhouette.
 struct CrabGlyph: View {
     var size: CGFloat; var color: Color
     var body: some View {
         Canvas { ctx, s in
             let c = CGPoint(x: s.width*0.5, y: s.height*0.56)
-            // body
+
             ctx.fill(Path(ellipseIn: CGRect(x: c.x - s.width*0.22, y: c.y - s.height*0.15,
                                             width: s.width*0.44, height: s.height*0.3)), with: .color(color))
-            // eyes
+
             for dx in [-0.08, 0.08] {
                 let ex = c.x + s.width*CGFloat(dx)
                 var stalk = Path(); stalk.move(to: CGPoint(x: ex, y: c.y - s.height*0.13))
@@ -503,7 +494,7 @@ struct CrabGlyph: View {
                 ctx.fill(Path(ellipseIn: CGRect(x: ex - s.width*0.035, y: c.y - s.height*0.3,
                                                 width: s.width*0.07, height: s.width*0.07)), with: .color(color))
             }
-            // claws
+
             for sx in [-1.0, 1.0] {
                 let bx = c.x + s.width*0.26*CGFloat(sx)
                 var arm = Path(); arm.move(to: CGPoint(x: c.x + s.width*0.18*CGFloat(sx), y: c.y - s.height*0.05))
@@ -512,7 +503,7 @@ struct CrabGlyph: View {
                 ctx.fill(Path(ellipseIn: CGRect(x: bx - s.width*0.07, y: c.y - s.height*0.26,
                                                 width: s.width*0.14, height: s.width*0.12)), with: .color(color))
             }
-            // legs
+
             for i in 0..<3 {
                 for sx in [-1.0, 1.0] {
                     var leg = Path()
@@ -526,31 +517,29 @@ struct CrabGlyph: View {
     }
 }
 
-// Guides — a satchel/backpack.
 struct SatchelGlyph: View {
     var size: CGFloat; var color: Color
     var body: some View {
         Canvas { ctx, s in
             let r = CGRect(x: s.width*0.22, y: s.height*0.3, width: s.width*0.56, height: s.height*0.5)
             ctx.stroke(Path(roundedRect: r, cornerRadius: s.width*0.09), with: .color(color), lineWidth: s.width*0.06)
-            // flap
+
             var flap = Path()
             flap.move(to: CGPoint(x: s.width*0.22, y: s.height*0.44))
             flap.addLine(to: CGPoint(x: s.width*0.78, y: s.height*0.44))
             ctx.stroke(flap, with: .color(color), lineWidth: s.width*0.05)
-            // handle
+
             var handle = Path()
             handle.addArc(center: CGPoint(x: s.width*0.5, y: s.height*0.3), radius: s.width*0.13,
                           startAngle: .degrees(180), endAngle: .degrees(360), clockwise: false)
             ctx.stroke(handle, with: .color(color), style: StrokeStyle(lineWidth: s.width*0.05, lineCap: .round))
-            // buckle
+
             ctx.fill(Path(ellipseIn: CGRect(x: s.width*0.46, y: s.height*0.5, width: s.width*0.08, height: s.width*0.08)),
                      with: .color(color))
         }.frame(width: size, height: size)
     }
 }
 
-// A small tide-clock badge glyph (dial with a hand).
 struct DialGlyph: View {
     var size: CGFloat; var color: Color
     var body: some View {

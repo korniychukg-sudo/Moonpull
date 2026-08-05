@@ -5,7 +5,7 @@ struct ModelView: View {
     @EnvironmentObject var store: TideStore
 
     @State private var moonAngle: Double = -0.5
-    @State private var sunAngle: Double = -0.5 + .pi   // start near full moon (opposite)
+    @State private var sunAngle: Double = -0.5 + .pi
     @State private var observerAngle: Double = 0
     @State private var playing = true
     @State private var moonTravel: Double = 0
@@ -60,8 +60,6 @@ struct ModelView: View {
         }
     }
 
-    // MARK: header
-
     private var header: some View {
         VStack(alignment: .leading, spacing: 3) {
             Text("Tide Machine")
@@ -71,8 +69,6 @@ struct ModelView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
-
-    // MARK: the interactive machine
 
     private var machine: some View {
         GeometryReader { geo in
@@ -84,11 +80,9 @@ struct ModelView: View {
                 let rMoon = side * 0.30
                 let rSun  = side * 0.44
 
-                // faint orbit rings
                 stroke(ctx, ring(c, rMoon), Tide.line.opacity(0.6), 1)
                 stroke(ctx, ring(c, rSun), Tide.line.opacity(0.4), 1)
 
-                // ocean bulge shape
                 var ocean = Path()
                 let steps = 90
                 for i in 0...steps {
@@ -103,26 +97,23 @@ struct ModelView: View {
                     center: c, startRadius: baseR*0.4, endRadius: baseR + bulge*2))
                 ctx.stroke(ocean, with: .color(Tide.teal.opacity(0.7)), lineWidth: 1.4)
 
-                // crest spray at the two bulge tips
                 drawSpray(ctx, c, baseR, bulge)
 
-                // solid earth
                 let earth = ring(c, baseR)
                 ctx.fill(earth, with: .radialGradient(
                     Gradient(colors: [Tide.sea, Tide.nightDeep]),
                     center: CGPoint(x: c.x - baseR*0.3, y: c.y - baseR*0.3),
                     startRadius: 2, endRadius: baseR*1.6))
-                // stylised continents, slowly turning with the day
+
                 drawContinents(ctx, c, baseR, spin: observerAngle * 0.3)
                 ctx.stroke(earth, with: .color(Tide.tealDeep.opacity(0.5)), lineWidth: 1)
 
-                // observer dot on the surface
                 let obs = CGPoint(x: c.x + CGFloat(cos(observerAngle))*baseR,
                                   y: c.y + CGFloat(sin(observerAngle))*baseR)
                 let od = side*0.026
                 ctx.fill(Path(ellipseIn: CGRect(x: obs.x-od, y: obs.y-od, width: od*2, height: od*2)),
                          with: .color(Tide.gold))
-                // a little ray from center through observer to show its water column
+
                 let outR = baseR + bulge * tideTerm(observerAngle)
                 let outP = CGPoint(x: c.x + CGFloat(cos(observerAngle))*outR,
                                    y: c.y + CGFloat(sin(observerAngle))*outR)
@@ -130,14 +121,12 @@ struct ModelView: View {
                 ctx.stroke(ray, with: .color(Tide.gold.opacity(0.8)),
                            style: StrokeStyle(lineWidth: 2, dash: [3,3]))
 
-                // Moon
                 let mp = CGPoint(x: c.x + CGFloat(cos(moonAngle))*rMoon,
                                  y: c.y + CGFloat(sin(moonAngle))*rMoon)
                 drawBody(ctx, mp, side*0.05, Tide.moon, glow: Tide.moon.opacity(0.35))
-                // pull line moon->earth
+
                 dashLine(ctx, mp, c, Tide.moon.opacity(0.25))
 
-                // Sun
                 let sp = CGPoint(x: c.x + CGFloat(cos(sunAngle))*rSun,
                                  y: c.y + CGFloat(sin(sunAngle))*rSun)
                 drawSun(ctx, sp, side*0.055)
@@ -154,7 +143,7 @@ struct ModelView: View {
                         let ang = atan2(dy, dx)
                         let rMoon = side * 0.30
                         let rSun  = side * 0.44
-                        // choose body by nearest ring
+
                         if abs(dist - rSun) < abs(dist - rMoon) {
                             sunAngle = ang
                         } else {
@@ -170,13 +159,11 @@ struct ModelView: View {
         }
     }
 
-    // MARK: phase / spring-neap readout
-
     private var phaseReadout: some View {
         let delta = normalize(moonAngle - sunAngle)
-        let reinforce = cos(2 * delta)           // 1 spring, -1 neap
+        let reinforce = cos(2 * delta)
         let amp = sqrt(1 + sunFactor*sunFactor + 2*sunFactor*reinforce)
-        let range = amp / (1 + sunFactor)        // 0..1 relative to max spring
+        let range = amp / (1 + sunFactor)
         let kind = tideKind(reinforce)
         return TideCard {
             HStack(spacing: 14) {
@@ -207,17 +194,15 @@ struct ModelView: View {
             let r = size.width*0.44
             ctx.stroke(Path(ellipseIn: CGRect(x: c.x-r, y: c.y-r, width: r*2, height: r*2)),
                        with: .color(Tide.line), lineWidth: 2)
-            // earth center
+
             ctx.fill(Path(ellipseIn: CGRect(x: c.x-5, y: c.y-5, width: 10, height: 10)), with: .color(Tide.sea))
-            // moon & sun little markers
+
             let mp = CGPoint(x: c.x + CGFloat(cos(moonAngle))*r, y: c.y + CGFloat(sin(moonAngle))*r)
             let sp = CGPoint(x: c.x + CGFloat(cos(sunAngle))*r, y: c.y + CGFloat(sin(sunAngle))*r)
             ctx.fill(Path(ellipseIn: CGRect(x: mp.x-5, y: mp.y-5, width: 10, height: 10)), with: .color(Tide.moon))
             ctx.fill(Path(ellipseIn: CGRect(x: sp.x-6, y: sp.y-6, width: 12, height: 12)), with: .color(Tide.sun))
         }
     }
-
-    // MARK: the day controls
 
     private var dayControls: some View {
         TideCard {
@@ -238,7 +223,7 @@ struct ModelView: View {
                     }
                     .buttonStyle(PlainButtonStyle())
                 }
-                // scrub
+
                 TideSlider(value: Binding(
                     get: { observerAngle / (2 * .pi) },
                     set: { observerAngle = $0 * 2 * .pi; checkTideCrossing() }),
@@ -250,23 +235,21 @@ struct ModelView: View {
         }
     }
 
-    // MARK: shore flood/drain panel
-
     private var shorePanel: some View {
-        let n = normalizedHeight(observerAngle)   // -1..1
+        let n = normalizedHeight(observerAngle)
         let level = 0.5 + 0.42 * n
         return TideCard(padding: 0) {
             ZStack(alignment: .bottom) {
                 ZStack(alignment: .bottom) {
-                    // sky
+
                     LinearGradient(colors: [Tide.night, Tide.sea.opacity(0.4)],
                                    startPoint: .top, endPoint: .bottom)
-                    // water
+
                     WaterFill(level: level)
                         .fill(LinearGradient(colors: [Tide.seaLight.opacity(0.9), Tide.tealDeep],
                                              startPoint: .top, endPoint: .bottom))
                         .animation(.easeInOut(duration: 0.2), value: level)
-                    // beach slope silhouette
+
                     BeachShape()
                         .fill(Tide.card.opacity(0.9))
                 }
@@ -289,8 +272,6 @@ struct ModelView: View {
         }
     }
 
-    // MARK: observer curve (tide over a day)
-
     private var observerCurve: some View {
         TideCard {
             VStack(alignment: .leading, spacing: 8) {
@@ -298,10 +279,10 @@ struct ModelView: View {
                     .font(Tide.rounded(14, .semibold)).foregroundColor(Tide.foam)
                 Canvas { ctx, size in
                     let w = size.width, h = size.height
-                    // zero line
+
                     var zero = Path(); zero.move(to: CGPoint(x: 0, y: h/2)); zero.addLine(to: CGPoint(x: w, y: h/2))
                     ctx.stroke(zero, with: .color(Tide.line), lineWidth: 1)
-                    // curve of height vs day fraction
+
                     var path = Path()
                     let steps = 120
                     for i in 0...steps {
@@ -313,7 +294,7 @@ struct ModelView: View {
                         if i == 0 { path.move(to: CGPoint(x: x, y: y)) } else { path.addLine(to: CGPoint(x: x, y: y)) }
                     }
                     ctx.stroke(path, with: .color(Tide.teal), style: StrokeStyle(lineWidth: 2.5, lineJoin: .round))
-                    // marker at current observer
+
                     let frac = observerAngle / (2 * .pi)
                     let n = normalizedHeight(observerAngle)
                     let mx = w * CGFloat(frac)
@@ -345,13 +326,11 @@ struct ModelView: View {
         }
     }
 
-    // MARK: tide math helpers
-
     private func tideTerm(_ a: Double) -> Double {
         cos(2*(a - moonAngle)) + sunFactor * cos(2*(a - sunAngle))
     }
     private func normalizedHeight(_ theta: Double) -> Double {
-        tideTerm(theta) / (1 + sunFactor)   // -1..1
+        tideTerm(theta) / (1 + sunFactor)
     }
     private func tideStateWord(_ theta: Double) -> String {
         let n = normalizedHeight(theta)
@@ -394,8 +373,6 @@ struct ModelView: View {
         }
         return "Slide the Sun toward the Moon (or opposite it) to build a spring tide, or set it a quarter-turn away for a neap. The ocean's two bulges always point along the combined pull."
     }
-
-    // MARK: geometry drawing helpers
 
     private func ring(_ c: CGPoint, _ r: CGFloat) -> Path {
         Path(ellipseIn: CGRect(x: c.x-r, y: c.y-r, width: r*2, height: r*2))
@@ -462,15 +439,13 @@ struct ModelView: View {
     private func angularDelta(_ a: Double, _ b: Double) -> Double { abs(normalize(b - a)) }
 }
 
-// MARK: - small shapes used by the model
-
 struct WaterFill: Shape {
-    var level: Double   // 0 bottom .. 1 top
+    var level: Double
     func path(in rect: CGRect) -> Path {
         var p = Path()
         let y = rect.height * (1 - CGFloat(level))
         p.move(to: CGPoint(x: 0, y: y))
-        // gentle wave top
+
         let steps = 30
         for i in 0...steps {
             let x = rect.width * CGFloat(i)/CGFloat(steps)
@@ -519,9 +494,8 @@ struct PauseGlyph: View {
     }
 }
 
-// A simple custom slider so the app doesn't depend on system tint.
 struct TideSlider: View {
-    @Binding var value: Double   // 0..1
+    @Binding var value: Double
     var tint: Color = Tide.primary
     var body: some View {
         GeometryReader { geo in

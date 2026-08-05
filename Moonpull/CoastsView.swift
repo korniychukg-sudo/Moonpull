@@ -91,8 +91,6 @@ struct CoastsView: View {
     }
 }
 
-// MARK: - Coast row
-
 struct CoastRow: View {
     @EnvironmentObject var store: TideStore
     let coast: Coast
@@ -145,8 +143,6 @@ struct TideStatePill: View {
     }
 }
 
-// MARK: - Coast of the day
-
 struct CoastOfDayCard: View {
     let coast: Coast
     let now: Date
@@ -198,7 +194,6 @@ struct HomeCoastStrip: View {
     }
 }
 
-// Shared text helper
 func nextEventText(_ st: TideMath.TideState, now: Date) -> String {
     if st.rising, let h = st.nextHigh {
         return "High tide " + countdownString(from: now, to: h)

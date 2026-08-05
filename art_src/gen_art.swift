@@ -1,12 +1,8 @@
-// Moonpull — original illustration generator.
-// Renders opaque RGB PNGs (no alpha) via CoreGraphics/ImageIO.
-// Build:  swiftc -O gen_art.swift -o gen_art && ./gen_art <outDir>
 import Foundation
 import CoreGraphics
 import ImageIO
 import UniformTypeIdentifiers
 
-// ---- deterministic RNG -----------------------------------------------------
 struct RNG {
     var s: UInt64
     init(_ seed: UInt64) { s = seed &* 2685821657736338717 &+ 1 }
@@ -56,7 +52,6 @@ func vgrad(_ ctx: CGContext, _ colors: [CGColor], _ locs: [CGFloat], _ rect: CGR
     ctx.restoreGState()
 }
 
-// grain to add texture and defeat flat-PNG compression
 func grain(_ ctx: CGContext, _ amount: Double, _ seed: UInt64) {
     var r = RNG(seed)
     let cell = 3
@@ -85,7 +80,6 @@ func stars(_ ctx: CGContext, _ count: Int, _ maxY: CGFloat, _ seed: UInt64) {
     }
 }
 
-// soft round body (moon/sun) with glow
 func body(_ ctx: CGContext, _ cx: CGFloat, _ cy: CGFloat, _ rad: CGFloat, _ core: CGColor, _ glow: CGColor) {
     let g = CGGradient(colorsSpace: cs, colors: [glow, rgb(0,0,0,0)] as CFArray, locations: [0,1])!
     ctx.drawRadialGradient(g, startCenter: CGPoint(x: cx, y: cy), startRadius: 0,
@@ -94,7 +88,6 @@ func body(_ ctx: CGContext, _ cx: CGFloat, _ cy: CGFloat, _ rad: CGFloat, _ core
     ctx.fillEllipse(in: CGRect(x: cx-rad, y: cy-rad, width: rad*2, height: rad*2))
 }
 
-// a ridge silhouette from left to right at a given base height
 func ridge(_ ctx: CGContext, _ baseY: CGFloat, _ amp: CGFloat, _ color: CGColor, _ seed: UInt64, jag: Double = 0.5) {
     var r = RNG(seed)
     let p = CGMutablePath()
@@ -113,7 +106,6 @@ func ridge(_ ctx: CGContext, _ baseY: CGFloat, _ amp: CGFloat, _ color: CGColor,
     ctx.setFillColor(color); ctx.addPath(p); ctx.fillPath()
 }
 
-// sea with horizontal shimmer lines + a glint column under a light source
 func sea(_ ctx: CGContext, _ topY: CGFloat, _ deep: Int, _ light: Int, _ glintX: CGFloat, _ seed: UInt64) {
     vgrad(ctx, [hx(deep), mixHex(deep, light, 0.55)], [0,1], CGRect(x: 0, y: 0, width: FW, height: topY))
     var r = RNG(seed)
@@ -125,7 +117,7 @@ func sea(_ ctx: CGContext, _ topY: CGFloat, _ deep: Int, _ light: Int, _ glintX:
         ctx.fill(CGRect(x: 0, y: y, width: FW, height: h))
         y += CGFloat(6 + 10 * r.f())
     }
-    // glint column
+
     var yy: CGFloat = 6
     while yy < topY {
         let w = CGFloat(6 + 40 * r.f()) * (1 - yy/topY)
@@ -155,7 +147,6 @@ func clouds(_ ctx: CGContext, _ count: Int, _ minY: CGFloat, _ color: CGColor, _
     }
 }
 
-// ---- coast definitions -----------------------------------------------------
 enum Mode { case night, dusk, dawn, day }
 struct CoastArt { let id: String; let mode: Mode; let deep: Int; let light: Int; let seed: UInt64 }
 
@@ -195,11 +186,11 @@ func drawCoast(_ c: CoastArt, _ dir: String) {
     let ctx = newCtx()
     let (top, mid, bot) = skyColors(c.mode)
     let horizonY = FH * 0.46
-    // sky
+
     vgrad(ctx, [hx(bot), hx(mid), hx(top)], [0, 0.5, 1],
           CGRect(x: 0, y: horizonY, width: FW, height: FH - horizonY))
     if c.mode == .night || c.mode == .dusk { stars(ctx, c.mode == .night ? 260 : 150, horizonY + 40, c.seed &+ 7) }
-    // celestial body
+
     var r = RNG(c.seed)
     let bx = CGFloat(r.range(0.25, 0.75)) * FW
     let by = horizonY + CGFloat(r.range(0.22, 0.42)) * (FH - horizonY)
@@ -212,12 +203,12 @@ func drawCoast(_ c: CoastArt, _ dir: String) {
         body(ctx, bx, by, 62, hx(0xF3ECD6), hx(0xF3ECD6, 0.4))
     }
     clouds(ctx, 5, horizonY + 30, hx(c.light), c.seed &+ 3)
-    // distant ridges
+
     ridge(ctx, horizonY + 70, 46, mixHex(top, 0x000000, 0.35), c.seed &+ 21, jag: 0.7)
     ridge(ctx, horizonY + 24, 34, mixHex(top, 0x000000, 0.55), c.seed &+ 22, jag: 0.6)
-    // sea
+
     sea(ctx, horizonY, c.deep, c.light, bx, c.seed &+ 31)
-    // foreground shore — a dark sweeping headland bottom-corner
+
     let p = CGMutablePath()
     let side = r.f() > 0.5
     if side {
@@ -231,13 +222,12 @@ func drawCoast(_ c: CoastArt, _ dir: String) {
     }
     p.closeSubpath()
     ctx.setFillColor(mixHex(c.deep, 0x000000, 0.6)); ctx.addPath(p); ctx.fillPath()
-    // wet-sand sheen band just above 0
+
     vgrad(ctx, [mixHex(c.deep, c.light, 0.3), hx(c.deep, 0)], [0,1], CGRect(x: 0, y: 0, width: FW, height: 90))
     grain(ctx, 0.5, c.seed &+ 900)
     save(ctx, dir, c.id)
 }
 
-// ---- learn illustrations ---------------------------------------------------
 struct LearnArt { let id: String; let motif: String; let deep: Int; let light: Int; let seed: UInt64 }
 let learns: [LearnArt] = [
     LearnArt(id: "learn_twobulges", motif: "bulges", deep: 0x0B1D30, light: 0xF3ECD6, seed: 301),
@@ -266,7 +256,7 @@ func bgWash(_ ctx: CGContext, _ deep: Int) {
 }
 
 func drawEarthBulges(_ ctx: CGContext, _ cx: CGFloat, _ cy: CGFloat, _ er: CGFloat, _ deep: Int, _ light: Int, _ ang: Double) {
-    // ocean ellipse
+
     ctx.saveGState()
     ctx.translateBy(x: cx, y: cy); ctx.rotate(by: CGFloat(ang))
     let g = CGGradient(colorsSpace: cs, colors: [hx(light, 0.45), hx(light, 0.08)] as CFArray, locations: [0,1])!
@@ -276,7 +266,7 @@ func drawEarthBulges(_ ctx: CGContext, _ cx: CGFloat, _ cy: CGFloat, _ er: CGFlo
     ctx.drawRadialGradient(g, startCenter: .zero, startRadius: 0, endCenter: .zero, endRadius: er*1.4, options: [])
     ctx.restoreGState()
     ctx.restoreGState()
-    // earth
+
     let ge = CGGradient(colorsSpace: cs, colors: [hx(0x1C5B7C), hx(deep)] as CFArray, locations: [0,1])!
     ctx.saveGState()
     ctx.addEllipse(in: CGRect(x: cx-er, y: cy-er, width: er*2, height: er*2)); ctx.clip()
@@ -297,12 +287,12 @@ func drawLearn(_ l: LearnArt, _ dir: String) {
     case "bulges":
         let ang = -0.5
         drawEarthBulges(ctx, cx, cy, 210, l.deep, l.light, ang)
-        // moon
+
         body(ctx, cx + CGFloat(cos(ang))*430, cy + CGFloat(sin(ang))*430, 54, hx(0xF3ECD6), hx(0xF3ECD6,0.4))
     case "align":
         drawEarthBulges(ctx, cx, cy, 170, l.deep, l.light, 0)
-        body(ctx, cx + 360, cy, 46, hx(0xF3ECD6), hx(0xF3ECD6,0.4))       // moon
-        body(ctx, cx - 470, cy, 78, hx(0xFFE9A8), hx(l.light,0.5))        // sun opposite
+        body(ctx, cx + 360, cy, 46, hx(0xF3ECD6), hx(0xF3ECD6,0.4))
+        body(ctx, cx - 470, cy, 78, hx(0xFFE9A8), hx(l.light,0.5))
         ctx.setStrokeColor(hx(l.light,0.4)); ctx.setLineWidth(3)
         ctx.setLineDash(phase: 0, lengths: [14,12])
         ctx.move(to: CGPoint(x: cx-470, y: cy)); ctx.addLine(to: CGPoint(x: cx+360, y: cy)); ctx.strokePath()
@@ -321,7 +311,7 @@ func drawLearn(_ l: LearnArt, _ dir: String) {
         ctx.move(to: CGPoint(x: cx, y: cy)); ctx.addLine(to: CGPoint(x: cx+120, y: cy+90)); ctx.strokePath()
         ctx.setFillColor(hx(0xF3ECD6)); ctx.fillEllipse(in: CGRect(x: cx-12, y: cy-12, width: 24, height: 24))
     case "range":
-        // tall vs short columns of water
+
         let baseY = FH*0.28
         for (i, hh) in [0.55, 0.22, 0.7, 0.35].enumerated() {
             let x = FW * (0.2 + Double(i)*0.18)
@@ -382,7 +372,6 @@ func drawLearn(_ l: LearnArt, _ dir: String) {
     save(ctx, dir, l.id)
 }
 
-// ---- main ------------------------------------------------------------------
 let args = CommandLine.arguments
 let outDir = args.count > 1 ? args[1] : "."
 try? FileManager.default.createDirectory(atPath: outDir, withIntermediateDirectories: true)

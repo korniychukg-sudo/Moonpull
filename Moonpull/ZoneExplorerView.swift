@@ -1,13 +1,8 @@
 import SwiftUI
 
-// An interactive cross-section of a rocky shore. Drag the water level up and
-// down: zone bands flood and drain, and the species visible at that level are
-// listed below. "Now" snaps the level to the current modelled tide at the
-// user's focus coast.
 struct ZoneExplorerView: View {
     @EnvironmentObject var store: TideStore
 
-    // 0 = lowest water (everything bared) .. 1 = highest (all flooded)
     @State private var level: Double = 0.45
     @State private var reachedTop = false
     @State private var reachedBottom = false
@@ -49,7 +44,6 @@ struct ZoneExplorerView: View {
                         }
                     }
 
-                    // zone info for the band at the waterline
                     let zone = zoneAtWaterline
                     TideCard(fill: Tide.cardSoft) {
                         VStack(alignment: .leading, spacing: 6) {
@@ -86,8 +80,6 @@ struct ZoneExplorerView: View {
         .onAppear { snapToNow() }
     }
 
-    // MARK: canvas
-
     private var shoreCanvas: some View {
         GeometryReader { geo in
             let h = geo.size.height
@@ -110,11 +102,11 @@ struct ZoneExplorerView: View {
 
     private func drawShore(_ ctx: GraphicsContext, _ size: CGSize) {
         let w = size.width, h = size.height
-        // sky backdrop
+
         ctx.fill(Path(CGRect(origin: .zero, size: size)),
                  with: .linearGradient(Gradient(colors: [Tide.night, Tide.sea.opacity(0.5)]),
                                        startPoint: .zero, endPoint: CGPoint(x: 0, y: h)))
-        // zone bands on a sloping rock face (left = sea, right = land)
+
         for zone in ShoreZone.allCases {
             let r = zone.bandRange
             let yTop = h * CGFloat(1 - r.high)
@@ -126,7 +118,7 @@ struct ZoneExplorerView: View {
             band.addLine(to: CGPoint(x: 0, y: yTop + (yBot - yTop)))
             band.closeSubpath()
             ctx.fill(band, with: .color(bandColor(zone)))
-            // band label
+
             let labelY = (yTop + yBot) / 2 + (yBot - yTop) * 0.4
             let flooded = Double(1 - (labelY / h)) < level
             ctx.draw(Text(zone.name)
@@ -134,7 +126,7 @@ struct ZoneExplorerView: View {
                         .foregroundColor(flooded ? Tide.foam.opacity(0.5) : Tide.foam.opacity(0.95)),
                      at: CGPoint(x: w * 0.72, y: labelY))
         }
-        // water overlay up to level
+
         let waterTop = h * CGFloat(1 - level)
         var water = Path()
         let amp: CGFloat = 4
@@ -149,7 +141,7 @@ struct ZoneExplorerView: View {
         ctx.fill(water, with: .linearGradient(
             Gradient(colors: [Tide.seaLight.opacity(0.65), Tide.tealDeep.opacity(0.85)]),
             startPoint: CGPoint(x: 0, y: waterTop), endPoint: CGPoint(x: 0, y: h)))
-        // waterline foam
+
         var foam = Path()
         for i in 0...steps {
             let x = w * CGFloat(i)/CGFloat(steps)
@@ -157,7 +149,7 @@ struct ZoneExplorerView: View {
             if i == 0 { foam.move(to: CGPoint(x: x, y: y)) } else { foam.addLine(to: CGPoint(x: x, y: y)) }
         }
         ctx.stroke(foam, with: .color(Color.white.opacity(0.5)), lineWidth: 2)
-        // drag hint handle
+
         ctx.fill(Path(ellipseIn: CGRect(x: w*0.06 - 10, y: waterTop - 10, width: 20, height: 20)),
                  with: .color(Tide.gold))
         ctx.stroke(Path(ellipseIn: CGRect(x: w*0.06 - 10, y: waterTop - 10, width: 20, height: 20)),
@@ -174,8 +166,6 @@ struct ZoneExplorerView: View {
         }
     }
 
-    // MARK: logic
-
     private var zoneAtWaterline: ShoreZone {
         for z in ShoreZone.allCases {
             let r = z.bandRange
@@ -184,9 +174,6 @@ struct ZoneExplorerView: View {
         return level > 0.5 ? .splash : .subtidal
     }
 
-    // species whose band still reaches above the waterline (bared / at the edge);
-    // strict > so a full spring flood (level == 1) submerges even the splash zone
-    // and the "everything is underwater" state can actually appear.
     private var visibleSpecies: [ShoreSpecies] {
         ShoreLifeCatalog.all.filter { $0.zone.bandRange.high > level }
             .sorted { $0.zone.bandRange.low > $1.zone.bandRange.low }
@@ -210,7 +197,6 @@ struct ZoneExplorerView: View {
     }
 }
 
-// A compact species chip used in the explorer grid.
 struct SpeciesChip: View {
     @EnvironmentObject var store: TideStore
     let species: ShoreSpecies

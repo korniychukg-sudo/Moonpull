@@ -1,8 +1,5 @@
 import SwiftUI
 
-// A living, animated coast diorama drawn entirely in Canvas. The sky follows the
-// real time of day, the Moon shows its real phase, and the water rises and falls
-// with the modelled tide for the coast — all recomputed live.
 struct LivingShoreView: View {
     let coast: Coast
     var height: CGFloat = 300
@@ -18,8 +15,6 @@ struct LivingShoreView: View {
         .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(Tide.line, lineWidth: 1))
     }
 
-    // MARK: draw
-
     private func draw(_ ctx: GraphicsContext, _ size: CGSize, _ now: Date) {
         let w = size.width, h = size.height
         let t = now.timeIntervalSinceReferenceDate
@@ -30,42 +25,32 @@ struct LivingShoreView: View {
         let sky = skyColors(cat)
         let horizonY = h * 0.52
 
-        // sky
         ctx.fill(Path(CGRect(x: 0, y: 0, width: w, height: horizonY)),
                  with: .linearGradient(Gradient(colors: [sky.top, sky.mid, sky.bottom]),
                                        startPoint: CGPoint(x: 0, y: 0), endPoint: CGPoint(x: 0, y: horizonY)))
 
-        // stars (night + twilight)
         let darkness = cat == .night ? 1.0 : (cat == .twilight ? 0.5 : 0.0)
         if darkness > 0.01 { drawStars(ctx, w, horizonY, t, darkness, seed) }
 
-        // celestial body
         drawSky(ctx, w, h, horizonY, now, sun, cat)
 
-        // distant clouds by day
         if cat != .night { drawClouds(ctx, w, horizonY, t, sky.bottom, seed) }
 
-        // sea band at horizon
         let seaTop = cat == .day ? Tide.seaLight : Tide.sea
         ctx.fill(Path(CGRect(x: 0, y: horizonY, width: w, height: h - horizonY)),
                  with: .linearGradient(Gradient(colors: [seaTop.opacity(0.8), Tide.nightDeep]),
                                        startPoint: CGPoint(x: 0, y: horizonY), endPoint: CGPoint(x: 0, y: h)))
 
-        // tide water level (cheap eval)
         let raw = TideMath.height(coast, hours: TideMath.hoursSinceEpoch(now))
-        let norm = max(-1, min(1, raw / (coast.meanRange * 0.55)))     // -1..1
-        let waterTopY = h - CGFloat(0.24 + 0.30 * (norm * 0.5 + 0.5)) * h   // higher norm -> higher water
+        let norm = max(-1, min(1, raw / (coast.meanRange * 0.55)))
+        let waterTopY = h - CGFloat(0.24 + 0.30 * (norm * 0.5 + 0.5)) * h
 
-        // foreground beach + rocks (drawn before water so rising water submerges them)
         drawForeground(ctx, w, h, seed)
 
-        // water body with animated surface
         drawWater(ctx, w, h, waterTopY, t, cat, sky.bottom)
 
-        // glint of the celestial body on the water
         drawGlint(ctx, w, h, horizonY, waterTopY, now, sun, cat, t)
 
-        // ambient life
         if cat == .day || cat == .twilight {
             drawBirds(ctx, w, horizonY, t, seed)
             drawBoat(ctx, w, horizonY, waterTopY, t, seed)
@@ -73,8 +58,6 @@ struct LivingShoreView: View {
             drawShootingStar(ctx, w, horizonY, t, seed)
         }
     }
-
-    // MARK: sky category & colors
 
     private enum SkyCat { case day, twilight, night }
     private struct SkyPalette { let top: Color; let mid: Color; let bottom: Color }
@@ -98,8 +81,6 @@ struct LivingShoreView: View {
         }
     }
 
-    // MARK: sky bodies
-
     private func drawSky(_ ctx: GraphicsContext, _ w: CGFloat, _ h: CGFloat, _ horizonY: CGFloat,
                          _ now: Date, _ sun: SolarMath.SunTimes, _ cat: SkyCat) {
         let daytime = cat != .night
@@ -109,10 +90,10 @@ struct LivingShoreView: View {
                 let span = ss.timeIntervalSince(sr)
                 if span > 0 { frac = (now.timeIntervalSince(sr) / span) }
             } else {
-                // night fraction from sunset to next sunrise (approx: use 0..1 across the dark hours)
+
                 let cal = Calendar.current
                 let hr = Double(cal.component(.hour, from: now)) + Double(cal.component(.minute, from: now))/60
-                frac = hr < 12 ? (hr + 4) / 12 : (hr - (12)) / 12   // rough arc for the moon
+                frac = hr < 12 ? (hr + 4) / 12 : (hr - (12)) / 12
             }
         }
         frac = max(0.05, min(0.95, frac))
@@ -120,7 +101,7 @@ struct LivingShoreView: View {
         let y = horizonY - CGFloat(sin(frac * .pi)) * horizonY * 0.62 - 8
 
         if daytime {
-            // sun with glow
+
             let glow = CGRect(x: x-70, y: y-70, width: 140, height: 140)
             ctx.fill(Path(ellipseIn: glow), with: .radialGradient(
                 Gradient(colors: [Color(hex: 0xFFE9A8).opacity(0.5), Color(hex: 0xFFE9A8).opacity(0)]),
@@ -133,14 +114,14 @@ struct LivingShoreView: View {
     }
 
     private func drawMoon(_ ctx: GraphicsContext, _ c: CGPoint, _ R: CGFloat, _ phase: Double) {
-        // glow
+
         ctx.fill(Path(ellipseIn: CGRect(x: c.x-R*2.4, y: c.y-R*2.4, width: R*4.8, height: R*4.8)),
                  with: .radialGradient(Gradient(colors: [Tide.moon.opacity(0.35), Tide.moon.opacity(0)]),
                                        center: c, startRadius: 0, endRadius: R*2.4))
-        // lit disc
+
         ctx.fill(Path(ellipseIn: CGRect(x: c.x-R, y: c.y-R, width: R*2, height: R*2)), with: .color(Tide.moon))
-        // shadow crescent
-        let f: Double = phase <= 0.5 ? phase/0.5 : (1-phase)/0.5      // 0 new .. 1 full
+
+        let f: Double = phase <= 0.5 ? phase/0.5 : (1-phase)/0.5
         if f < 0.98 {
             let mag = CGFloat(f) * R * 2
             let dir: CGFloat = phase < 0.5 ? -1 : 1
@@ -150,8 +131,6 @@ struct LivingShoreView: View {
                         with: .color(Color(hex: 0x0A1826)))
         }
     }
-
-    // MARK: stars & clouds
 
     private func drawStars(_ ctx: GraphicsContext, _ w: CGFloat, _ horizonY: CGFloat, _ t: Double, _ darkness: Double, _ seed: UInt64) {
         var r = RNGx(seed)
@@ -181,8 +160,6 @@ struct LivingShoreView: View {
         }
     }
 
-    // MARK: water
-
     private func drawWater(_ ctx: GraphicsContext, _ w: CGFloat, _ h: CGFloat, _ topY: CGFloat, _ t: Double, _ cat: SkyCat, _ tint: Color) {
         var path = Path()
         let amp: CGFloat = 4
@@ -198,7 +175,7 @@ struct LivingShoreView: View {
         let deep = cat == .day ? Tide.seaLight : Tide.sea
         ctx.fill(path, with: .linearGradient(Gradient(colors: [deep.opacity(0.95), Tide.tealDeep]),
                                              startPoint: CGPoint(x: 0, y: topY), endPoint: CGPoint(x: 0, y: h)))
-        // foam line
+
         var foam = Path()
         for i in 0...steps {
             let x = w * CGFloat(i)/CGFloat(steps)
@@ -210,7 +187,7 @@ struct LivingShoreView: View {
 
     private func drawGlint(_ ctx: GraphicsContext, _ w: CGFloat, _ h: CGFloat, _ horizonY: CGFloat, _ topY: CGFloat,
                            _ now: Date, _ sun: SolarMath.SunTimes, _ cat: SkyCat, _ t: Double) {
-        // reuse the body x by recomputing frac quickly
+
         var frac = 0.5
         let daytime = cat != .night
         if let sr = sun.sunrise, let ss = sun.sunset, daytime {
@@ -233,16 +210,14 @@ struct LivingShoreView: View {
         }
     }
 
-    // MARK: foreground
-
     private func drawForeground(_ ctx: GraphicsContext, _ w: CGFloat, _ h: CGFloat, _ seed: UInt64) {
-        // beach slope from bottom-right
+
         var beach = Path()
         beach.move(to: CGPoint(x: w, y: h*0.72))
         beach.addQuadCurve(to: CGPoint(x: w*0.2, y: h), control: CGPoint(x: w*0.55, y: h*0.86))
         beach.addLine(to: CGPoint(x: w, y: h)); beach.closeSubpath()
         ctx.fill(beach, with: .color(Tide.card.opacity(0.9)))
-        // a few rocks
+
         var r = RNGx(seed &+ 11)
         for _ in 0..<3 {
             let x = w * CGFloat(0.3 + r.f()*0.6)
@@ -295,7 +270,6 @@ struct LivingShoreView: View {
     }
 }
 
-// small deterministic RNG for the scene
 struct RNGx {
     var s: UInt64
     init(_ seed: UInt64) { s = seed &* 2685821657736338717 &+ 1 }

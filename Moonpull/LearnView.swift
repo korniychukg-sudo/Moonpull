@@ -1,6 +1,5 @@
 import SwiftUI
 
-// The Discover hub: Shore Life, Field Guides, Lessons, Quiz and Glossary.
 struct LearnView: View {
     @EnvironmentObject var store: TideStore
     @State private var showGlossary = false
@@ -86,7 +85,6 @@ struct LearnView: View {
     }
 }
 
-// The full lessons list (moved one level below the Discover hub).
 struct LessonsListView: View {
     @EnvironmentObject var store: TideStore
 

@@ -24,12 +24,12 @@ struct RootView: View {
 
             if let badge = store.freshBadge {
                 BadgeToast(badge: badge)
-                    .id(badge.id)   // a new badge restarts the toast (and its timer)
+                    .id(badge.id)
                     .transition(.move(edge: .top).combined(with: .opacity))
                     .onAppear {
                         let shownID = badge.id
                         DispatchQueue.main.asyncAfter(deadline: .now() + 2.4) {
-                            // only dismiss if this badge is still the one on screen
+
                             if store.freshBadge?.id == shownID {
                                 withAnimation(.easeInOut(duration: 0.3)) { store.clearFreshBadge() }
                             }

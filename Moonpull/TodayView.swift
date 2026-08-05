@@ -20,7 +20,6 @@ struct TodayView: View {
             VStack(alignment: .leading, spacing: 16) {
                 header(c)
 
-                // living scene with overlay
                 LivingShoreView(coast: c, height: 300)
                     .overlay(sceneOverlay(c, st), alignment: .bottom)
                     .overlay(sceneTopChips(c, st), alignment: .top)
@@ -29,7 +28,6 @@ struct TodayView: View {
 
                 windowsSection(c)
 
-                // timeline
                 TideCard {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
@@ -46,7 +44,6 @@ struct TodayView: View {
                     }
                 }
 
-                // tide story
                 TideCard(fill: Tide.cardSoft) {
                     HStack(alignment: .top, spacing: 10) {
                         MoonGlyph(size: 20).padding(.top, 2)
@@ -78,8 +75,6 @@ struct TodayView: View {
         .sheet(isPresented: $showLog) { LogEntrySheet(coast: coast, now: now) }
     }
 
-    // MARK: header
-
     private func header(_ c: Coast) -> some View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 3) {
@@ -96,8 +91,6 @@ struct TodayView: View {
             .background(Capsule().fill(Tide.card))
         }
     }
-
-    // MARK: scene overlays
 
     private func sceneOverlay(_ c: Coast, _ st: TideMath.TideState) -> some View {
         HStack(alignment: .bottom) {
@@ -138,8 +131,6 @@ struct TodayView: View {
         .background(Capsule().fill(Tide.night.opacity(0.55)))
     }
 
-    // MARK: quick actions
-
     private func quickActions(_ c: Coast) -> some View {
         HStack(spacing: 10) {
             NavigationLink(destination: CoastDetailView(coast: c)) {
@@ -164,8 +155,6 @@ struct TodayView: View {
         .overlay(RoundedRectangle(cornerRadius: 16).stroke(Tide.line, lineWidth: 1))
     }
 
-    // MARK: windows
-
     private func windowsSection(_ c: Coast) -> some View {
         let windows = TideWindows.upcoming(c, from: now, limit: 3)
         return VStack(alignment: .leading, spacing: 10) {
@@ -185,8 +174,6 @@ struct TodayView: View {
         }
     }
 
-    // MARK: text helpers
-
     private func greeting() -> String {
         let h = Calendar.current.component(.hour, from: now)
         switch h { case 5..<12: return "Good morning"; case 12..<17: return "Good afternoon"
@@ -201,8 +188,6 @@ struct TodayView: View {
         return "The tide at \(c.name) is \(dir) under a \(phase.lowercased()). \(size) \(c.bestActivity)"
     }
 }
-
-// MARK: - Window card
 
 struct WindowCard: View {
     @EnvironmentObject var store: TideStore
@@ -243,8 +228,6 @@ struct WindowCard: View {
         return f.string(from: window.start) + " – " + f.string(from: window.end)
     }
 }
-
-// MARK: - All windows for a coast
 
 struct CoastWindowsView: View {
     @EnvironmentObject var store: TideStore

@@ -1,7 +1,5 @@
 import Foundation
 
-// MARK: - Intertidal zones
-
 enum ShoreZone: String, CaseIterable, Identifiable {
     case splash, high, mid, low, subtidal
     var id: String { rawValue }
@@ -24,7 +22,7 @@ enum ShoreZone: String, CaseIterable, Identifiable {
         case .subtidal: return "Almost never uncovered. Glimpsed at extreme low tides — a window into the true sea floor."
         }
     }
-    // Fraction of the shore height where this band sits (0 bottom .. 1 top).
+
     var bandRange: (low: Double, high: Double) {
         switch self {
         case .splash:   return (0.84, 1.00)
@@ -35,8 +33,6 @@ enum ShoreZone: String, CaseIterable, Identifiable {
         }
     }
 }
-
-// MARK: - Species
 
 struct ShoreSpecies: Identifiable {
     let id: String
@@ -51,7 +47,7 @@ struct ShoreSpecies: Identifiable {
 
 enum ShoreLifeCatalog {
     static let all: [ShoreSpecies] = [
-        // ---- Splash zone ----
+
         ShoreSpecies(id: "lichen", name: "Sea Lichen", zone: .splash, sizeText: "Patches to 10 cm",
             whenToLook: "Visible at any tide", where_: "Painting the driest rock in orange and grey",
             facts: ["Not a plant but a partnership — a fungus farming algae inside itself.",
@@ -67,7 +63,7 @@ enum ShoreLifeCatalog {
             facts: ["Leaps many times its body length when uncovered.",
                     "Navigates home using the sun and the slope of the beach.",
                     "An army of hoppers can clear a beach of rotting weed in days."]),
-        // ---- High shore ----
+
         ShoreSpecies(id: "barnacle", name: "Acorn Barnacle", zone: .high, sizeText: "To 1.5 cm",
             whenToLook: "Feeding when covered", where_: "Cemented to open rock in their thousands",
             facts: ["A crustacean that glued its head to the rock and kicks food in with its legs.",
@@ -88,7 +84,7 @@ enum ShoreLifeCatalog {
             facts: ["Wears eight armour plates and can roll up like a woodlouse.",
                     "Some chitons see with hundreds of tiny eyes made of rock mineral.",
                     "Has barely changed shape in 400 million years."]),
-        // ---- Mid shore ----
+
         ShoreSpecies(id: "mussel", name: "Blue Mussel", zone: .mid, sizeText: "To 10 cm",
             whenToLook: "Visible at any tide", where_: "In dense beds on rock and pier legs",
             facts: ["Anchors itself with silky threads it spins like a spider.",
@@ -119,7 +115,7 @@ enum ShoreLifeCatalog {
             facts: ["Its pearly spiral shows through as the outer shell wears — a built-in gem.",
                     "Moves surprisingly fast for a snail when the tide returns.",
                     "A favourite home for hermit crabs once empty."]),
-        // ---- Low shore ----
+
         ShoreSpecies(id: "starfish", name: "Common Starfish", zone: .low, sizeText: "To 30 cm",
             whenToLook: "Best at low tide", where_: "In pools and under overhangs",
             facts: ["Pries mussels open, then slides its stomach inside to digest them.",
@@ -165,7 +161,7 @@ enum ShoreLifeCatalog {
             facts: ["Its fused fins form a suction cup for gripping wave-washed rock.",
                     "Changes shade to match the pool floor in minutes.",
                     "Hunts by short dashes — freeze and it will resettle near your feet."]),
-        // ---- Subtidal fringe ----
+
         ShoreSpecies(id: "kelp", name: "Oarweed Kelp", zone: .subtidal, sizeText: "To 2 m",
             whenToLook: "Only at extreme lows", where_: "The glossy forest at the tide's edge",
             facts: ["Kelp forests shelter more life per metre than almost any sea habitat.",
@@ -191,7 +187,7 @@ enum ShoreLifeCatalog {
             facts: ["A giant sea slug with rabbit-ear scent horns.",
                     "Releases a harmless purple ink cloud when startled.",
                     "Grazes seaweed and takes on the colour of what it eats."]),
-        // ---- Shore birds & visitors (tied to tide state) ----
+
         ShoreSpecies(id: "oystercatcher", name: "Oystercatcher", zone: .mid, sizeText: "To 45 cm",
             whenToLook: "Feeding on the ebb", where_: "Probing the freshly bared shore",
             facts: ["Its carrot-orange bill is a chisel for mussels and a probe for worms.",
@@ -218,8 +214,6 @@ enum ShoreLifeCatalog {
     static func inZone(_ z: ShoreZone) -> [ShoreSpecies] { all.filter { $0.zone == z } }
 }
 
-// MARK: - Guides
-
 struct GuideSection {
     let title: String
     let paragraphs: [String]
@@ -232,8 +226,8 @@ struct FieldGuide: Identifiable {
     let minutes: Int
     let intro: String
     let sections: [GuideSection]
-    let checklist: [String]        // empty if none
-    let safety: String?            // callout, if any
+    let checklist: [String]
+    let safety: String?
     var art: String { "guide_\(id)" }
 }
 

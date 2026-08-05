@@ -1,6 +1,5 @@
 import SwiftUI
 
-// Loads and caches PNGs from the folder-reference "Art" group.
 final class TideArtLibrary {
     static let shared = TideArtLibrary()
     private var cache: [String: UIImage] = [:]
@@ -14,7 +13,6 @@ final class TideArtLibrary {
     }
 }
 
-// A convenience view that shows an Art image, or a soft placeholder gradient.
 struct ArtImage: View {
     let name: String
     var body: some View {

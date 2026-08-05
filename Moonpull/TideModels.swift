@@ -1,11 +1,9 @@
 import Foundation
 
-// MARK: - Coast
-
 enum TideType: String, Codable {
-    case semidiurnal   // two nearly-equal tides a day
-    case mixed         // two unequal tides a day
-    case diurnal       // one tide a day
+    case semidiurnal
+    case mixed
+    case diurnal
 
     var label: String {
         switch self {
@@ -27,11 +25,11 @@ struct Coast: Identifiable {
     let id: String
     let name: String
     let region: String
-    let art: String            // asset name in Art/
-    let meanRange: Double      // metres, spring-ish
+    let art: String
+    let meanRange: Double
     let type: TideType
-    let diurnalMix: Double     // 0 semidiurnal .. 1 diurnal-dominant
-    let lagHours: Double       // phase offset so coasts differ "now"
+    let diurnalMix: Double
+    let lagHours: Double
     let blurb: String
     let facts: [String]
 }
@@ -167,7 +165,6 @@ enum CoastCatalog {
         return all[day % all.count]
     }
 
-    // Approximate latitudes (degrees; +N/−S) used only for the offline solar model.
     static let latitudes: [String: Double] = [
         "fundy": 45.3, "montsaintmichel": 48.6, "severn": 51.4, "ungava": 59.8,
         "cookinlet": 61.2, "gallegos": -51.6, "incheon": 37.5, "khambhat": 21.8,
@@ -176,7 +173,6 @@ enum CoastCatalog {
         "venice": 45.4, "galveston": 29.3, "karumba": -17.5, "doson": 20.7,
     ]
 
-    // A short "what this shore is best for" line.
     static let activities: [String: String] = [
         "fundy": "Time a low-tide walk across the vast bared sea floor.",
         "montsaintmichel": "Cross to the abbey at low water — and be off the sands before the tide gallops back.",
@@ -206,14 +202,12 @@ extension Coast {
     var bestActivity: String { CoastCatalog.activities[id] ?? "Watch the tide turn." }
 }
 
-// MARK: - Learn cards
-
 struct LearnCard: Identifiable {
     let id: String
     let title: String
     let subtitle: String
     let art: String
-    let body: [String]         // paragraphs
+    let body: [String]
     let facts: [String]
 }
 
@@ -355,8 +349,6 @@ enum LearnCatalog {
     }
 }
 
-// MARK: - Glossary
-
 struct GlossaryTerm: Identifiable { var id: String { term }; let term: String; let meaning: String }
 
 enum Glossary {
@@ -383,8 +375,6 @@ enum Glossary {
         GlossaryTerm(term: "Rule of twelfths", meaning: "A rough guide to how much water moves each hour between tides."),
     ]
 }
-
-// MARK: - Quiz
 
 struct QuizQ: Identifiable {
     let id = UUID()
@@ -422,7 +412,6 @@ enum QuizBank {
               note: "The Moon pulls the solid Earth away from the far ocean, leaving a second bulge behind."),
     ]
 
-    // A daily set of questions, seeded by the day so it changes.
     static func dailySet(count: Int, date: Date = Date()) -> [QuizQ] {
         let day = Calendar.current.ordinality(of: .day, in: .era, for: date) ?? 0
         var seed = UInt64(bitPattern: Int64(day &* 2654435761))
@@ -436,8 +425,6 @@ enum QuizBank {
         return out
     }
 }
-
-// MARK: - Ranks & Badges
 
 struct Rank { let name: String; let minXP: Int }
 

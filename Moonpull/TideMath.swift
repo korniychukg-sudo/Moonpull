@@ -1,32 +1,21 @@
 import Foundation
 
-// An educational harmonic tide model. NOT for navigation — it blends a few
-// idealised constituents (lunar M2, solar S2, diurnal K1) to reproduce the
-// *shape* of real tides: two highs a day, the spring/neap fortnightly beat,
-// and diurnal-dominant coasts with one tide a day. Numbers are illustrative.
 enum TideMath {
 
-    // Constituent periods, in hours.
-    static let periodM2 = 12.4206   // principal lunar semidiurnal
-    static let periodS2 = 12.0000   // principal solar semidiurnal
-    static let periodK1 = 23.9345   // lunisolar diurnal
+    static let periodM2 = 12.4206
+    static let periodS2 = 12.0000
+    static let periodK1 = 23.9345
 
-    // Reference epoch: 2000-01-01 00:00 UTC. Kept fixed so the model is
-    // deterministic and offline.
     static let epoch: TimeInterval = 946684800
 
     static func hoursSinceEpoch(_ date: Date) -> Double {
         (date.timeIntervalSince1970 - epoch) / 3600.0
     }
 
-    // Modelled water height for a coast, in metres relative to mean sea level.
     static func height(_ coast: Coast, hours t: Double) -> Double {
         let r = coast.meanRange
         let d = coast.diurnalMix
-        // Semidiurnal amplitudes fall off sharply as a coast becomes diurnal-
-        // dominant, so a diurnal coast (high d) really does show ONE high and one
-        // low a day (its curve is dominated by the ~24h K1 term), a mixed coast
-        // keeps two unequal cycles, and a semidiurnal coast (d=0) is unaffected.
+
         let semiScale = pow(1.0 - d, 1.2)
         let aM = r * 0.34 * semiScale
         let aS = r * 0.15 * semiScale
@@ -39,30 +28,28 @@ enum TideMath {
     }
 
     struct TideState {
-        var height: Double          // metres relative to MSL, now
+        var height: Double
         var rising: Bool
-        var fraction: Double        // 0 (recent low) .. 1 (recent/next high)
+        var fraction: Double
         var nextHigh: Date?
         var nextLow: Date?
         var localMin: Double
         var localMax: Double
     }
 
-    // Full "now" state for a coast, scanning a window around the given date.
     static func state(_ coast: Coast, at date: Date) -> TideState {
         let t0 = hoursSinceEpoch(date)
         let h0 = height(coast, hours: t0)
         let hNext = height(coast, hours: t0 + 0.02)
         let rising = hNext > h0
 
-        // scan forward for the next high (local max) and next low (local min)
         var nextHigh: Date? = nil
         var nextLow: Date? = nil
         var prev = h0
         var prevSlopePos = rising
-        let step = 3.0 / 60.0 // 3 minutes
+        let step = 3.0 / 60.0
         var t = t0 + step
-        while t < t0 + 26 {   // up to ~26h ahead covers diurnal coasts
+        while t < t0 + 26 {
             let h = height(coast, hours: t)
             let slopePos = h > prev
             if prevSlopePos && !slopePos && nextHigh == nil {
@@ -75,8 +62,6 @@ enum TideMath {
             prev = h; prevSlopePos = slopePos; t += step
         }
 
-        // local envelope for the dial: min/max across roughly one dominant
-        // period (wider for ~24h diurnal coasts so it captures a full cycle)
         let win = coast.diurnalMix > 0.5 ? 13.0 : 7.0
         var lo = h0, hi = h0
         var u = t0 - win
@@ -94,7 +79,6 @@ enum TideMath {
         Date(timeIntervalSince1970: epoch + t * 3600.0)
     }
 
-    // Sample a 24h curve starting `startHoursAgo` before now (for charts).
     static func curve(_ coast: Coast, from date: Date, hoursSpan: Double, samples: Int) -> [Double] {
         let t0 = hoursSinceEpoch(date)
         var out: [Double] = []
@@ -105,11 +89,9 @@ enum TideMath {
         return out
     }
 
-    // ---- Moon phase (approx synodic) ----
-    // Returns 0..1 where 0 = new, 0.5 = full.
     static func moonPhase(_ date: Date) -> Double {
         let synodic = 29.530588853
-        let knownNewMoon: TimeInterval = 947182440 // 2000-01-06 18:14 UTC
+        let knownNewMoon: TimeInterval = 947182440
         let days = (date.timeIntervalSince1970 - knownNewMoon) / 86400.0
         var phase = (days / synodic).truncatingRemainder(dividingBy: 1)
         if phase < 0 { phase += 1 }
@@ -129,11 +111,10 @@ enum TideMath {
         }
     }
 
-    // Spring tides near new/full, neap near quarters. Returns 0 (neap) .. 1 (spring).
     static func springStrength(_ p: Double) -> Double {
-        // distance to nearest syzygy (0 or 0.5 or 1)
+
         let d = min(abs(p - 0), min(abs(p - 0.5), abs(p - 1)))
-        // d ranges 0 (syzygy) .. 0.25 (quarter)
+
         return max(0, 1 - d / 0.25)
     }
 }

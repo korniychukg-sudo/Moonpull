@@ -1,7 +1,5 @@
 import SwiftUI
 
-// MARK: - Shore Life home (zone explorer entry + species by zone)
-
 struct ShoreLifeView: View {
     @EnvironmentObject var store: TideStore
 
@@ -102,8 +100,6 @@ struct SpeciesCard: View {
         .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Tide.line, lineWidth: 1))
     }
 }
-
-// MARK: - Species detail
 
 struct SpeciesDetailView: View {
     @EnvironmentObject var store: TideStore
