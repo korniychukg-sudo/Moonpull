@@ -31,6 +31,8 @@
 		IT0000000000000000000142 /* ZoneExplorerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = IT0000000000000000000042 /* ZoneExplorerView.swift */; };
 		IT0000000000000000000143 /* ShoreLifeViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = IT0000000000000000000043 /* ShoreLifeViews.swift */; };
 		IT0000000000000000000144 /* GuidesViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = IT0000000000000000000044 /* GuidesViews.swift */; };
+		IT0000000000000000000146 /* MoonpullLaunchVeil.swift in Sources */ = {isa = PBXBuildFile; fileRef = IT0000000000000000000046 /* MoonpullLaunchVeil.swift */; };
+		IT0000000000000000000145 /* TideWebPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = IT0000000000000000000045 /* TideWebPanel.swift */; };
 		IT0000000000000000000120 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = IT0000000000000000000020 /* Assets.xcassets */; };
 		IT0000000000000000000121 /* Art in Resources */ = {isa = PBXBuildFile; fileRef = IT0000000000000000000021 /* Art */; };
 		IT0000000000000000000122 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = IT0000000000000000000024 /* PrivacyInfo.xcprivacy */; };
@@ -61,6 +63,8 @@
 		IT0000000000000000000042 /* ZoneExplorerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZoneExplorerView.swift; sourceTree = "<group>"; };
 		IT0000000000000000000043 /* ShoreLifeViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShoreLifeViews.swift; sourceTree = "<group>"; };
 		IT0000000000000000000044 /* GuidesViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuidesViews.swift; sourceTree = "<group>"; };
+		IT0000000000000000000046 /* MoonpullLaunchVeil.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoonpullLaunchVeil.swift; sourceTree = "<group>"; };
+		IT0000000000000000000045 /* TideWebPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TideWebPanel.swift; sourceTree = "<group>"; };
 		IT0000000000000000000020 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		IT0000000000000000000021 /* Art */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Art; sourceTree = "<group>"; };
 		IT0000000000000000000022 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -114,6 +118,8 @@
 				IT0000000000000000000042 /* ZoneExplorerView.swift */,
 				IT0000000000000000000043 /* ShoreLifeViews.swift */,
 				IT0000000000000000000044 /* GuidesViews.swift */,
+				IT0000000000000000000046 /* MoonpullLaunchVeil.swift */,
+				IT0000000000000000000045 /* TideWebPanel.swift */,
 				IT0000000000000000000020 /* Assets.xcassets */,
 				IT0000000000000000000021 /* Art */,
 				IT0000000000000000000022 /* Info.plist */,
@@ -225,6 +231,8 @@
 				IT0000000000000000000142 /* ZoneExplorerView.swift in Sources */,
 				IT0000000000000000000143 /* ShoreLifeViews.swift in Sources */,
 				IT0000000000000000000144 /* GuidesViews.swift in Sources */,
+				IT0000000000000000000146 /* MoonpullLaunchVeil.swift in Sources */,
+				IT0000000000000000000145 /* TideWebPanel.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -351,7 +359,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -361,7 +369,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.moonpull.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -380,7 +388,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -390,7 +398,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.moonpull.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";

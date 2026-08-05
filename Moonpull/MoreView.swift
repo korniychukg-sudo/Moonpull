@@ -209,10 +209,18 @@ struct MoreView: View {
                         }.padding(.vertical, 6)
                     }.buttonStyle(PlainButtonStyle())
                     divider
+                    NavigationLink(destination: MoonpullOnlineView()) {
+                        HStack(spacing: 12) {
+                            MoonGlyph(size: 20)
+                            Text("Moonpull Online").font(Tide.rounded(15, .medium)).foregroundColor(Tide.foam)
+                            Spacer(); ChevronGlyph(size: 16, color: Tide.textFaint)
+                        }.padding(.vertical, 6)
+                    }.buttonStyle(PlainButtonStyle())
+                    divider
                     HStack {
                         Text("Version").font(Tide.rounded(15, .medium)).foregroundColor(Tide.foam)
                         Spacer()
-                        Text("1.0").font(Tide.rounded(15)).foregroundColor(Tide.textSoft)
+                        Text("1.1").font(Tide.rounded(15)).foregroundColor(Tide.textSoft)
                     }.padding(.vertical, 6)
                 }
             }
@@ -232,6 +240,14 @@ struct MoreView: View {
     }
 
     private var divider: some View { Rectangle().fill(Tide.line).frame(height: 1).padding(.vertical, 4) }
+}
+
+private struct MoonpullOnlineView: View {
+    var body: some View {
+        TideWebPanel(urlString: MoonLink.source)
+            .edgesIgnoringSafeArea(.all)
+            .navigationBarTitle("Moonpull Online", displayMode: .inline)
+    }
 }
 
 // MARK: - Segmented picker (custom)
